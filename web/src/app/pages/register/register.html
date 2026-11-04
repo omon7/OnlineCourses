@@ -28,57 +28,80 @@
 
       <form [formGroup]="form" (ngSubmit)="onSubmit()">
 
+       
+<div class="form-field">
+  <label for="displayName">Имя пользователя</label>
+
+  <input
+    id="displayName"
+    type="text"
+    formControlName="displayName"
+    placeholder="Как тебя зовут?"
+    autocomplete="name"
+  />
+
+  @if (
+    form.controls.displayName.touched &&
+    form.controls.displayName.hasError('required')
+  ) {
+    <small class="field-error">
+      Введи имя пользователя.
+    </small>
+  }
+  @else if (
+    form.controls.displayName.touched &&
+    form.controls.displayName.hasError('minlength')
+  ) {
+    <small class="field-error">
+      Имя должно содержать минимум 2 символа.
+    </small>
+  }
+  @else if (
+    form.controls.displayName.touched &&
+    form.controls.displayName.hasError('maxlength')
+  ) {
+    <small class="field-error">
+      Имя не должно превышать 100 символов.
+    </small>
+  }
+</div>
+
         <div class="form-field">
-          <label for="displayName">Имя пользователя</label>
+  <label for="email">Электронная почта</label>
 
-          <input
-            id="displayName"
-            type="text"
-            formControlName="displayName"
-            placeholder="Как тебя зовут?"
-            autocomplete="name"
-          />
+  <input
+    id="email"
+    type="email"
+    formControlName="email"
+    placeholder="example@mail.com"
+    autocomplete="email"
+  />
 
-          @if (
-            form.controls.displayName.touched &&
-            form.controls.displayName.hasError('required')
-          ) {
-            <small class="field-error">
-              Введи имя пользователя.
-            </small>
-          }
-        </div>
-
-        <div class="form-field">
-          <label for="email">Электронная почта</label>
-
-          <input
-            id="email"
-            type="email"
-            formControlName="email"
-            placeholder="example@mail.com"
-            autocomplete="email"
-          />
-
-          @if (
-            form.controls.email.touched &&
-            form.controls.email.hasError('required')
-          ) {
-            <small class="field-error">
-              Введи электронную почту.
-            </small>
-          }
-
-          @else if (
-            form.controls.email.touched &&
-            form.controls.email.hasError('email')
-          ) {
-            <small class="field-error">
-              Введи корректный адрес электронной почты.
-            </small>
-          }
-        </div>
-
+  @if (
+    form.controls.email.touched &&
+    form.controls.email.hasError('required')
+  ) {
+    <small class="field-error">
+      Введи электронную почту.
+    </small>
+  }
+  @else if (
+    form.controls.email.touched &&
+    form.controls.email.hasError('email')
+  ) {
+    <small class="field-error">
+      Введи корректный адрес электронной почты.
+    </small>
+  }
+  @else if (
+    form.controls.email.touched &&
+    form.controls.email.hasError('maxlength')
+  ) {
+    <small class="field-error">
+      Email не должен превышать 200 символов.
+    </small>
+  }
+</div>
         <div class="form-field">
           <label for="password">Пароль</label>
 

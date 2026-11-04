@@ -1,12 +1,14 @@
 
 import { Component, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+
 import {
   FormBuilder,
   ReactiveFormsModule,
   Validators
 } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
 
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
@@ -26,11 +28,16 @@ export class RegisterComponent {
   readonly form = this.fb.nonNullable.group({
     email: ['', [
       Validators.required,
-      Validators.email
+      Validators.email,
+      Validators.maxLength(200)
     ]],
+
     displayName: ['', [
-      Validators.required
+      Validators.required,
+      Validators.minLength(2),
+      Validators.maxLength(100)
     ]],
+
     password: ['', [
       Validators.required,
       Validators.minLength(8),
@@ -53,20 +60,31 @@ export class RegisterComponent {
         void this.router.navigateByUrl('/');
       },
 
-      error: err => {
+      error: (err: HttpErrorResponse) => {
         console.error('Ошибка регистрации:', err);
 
         this.loading.set(false);
 
-        if (err.status === 400) {
+        const validationErrors =
+          err.error?.errors as Record<string, string[]> | undefined;
+
+        if (validationErrors) {
           this.error.set(
-            'Не удалось зарегистрироваться. Проверь данные или используй другой email.'
+            Object.values(validationErrors).flat().join(' ')
           );
-        } else {
-          this.error.set(
-            'Ошибка подключения к серверу. Попробуй ещё раз.'
-          );
+          return;
         }
+
+        if (err.status === 0) {
+          this.error.set('Нет подключения к серверу.');
+          return;
+        }
+
+        this.error.set(
+          err.error?.detail ||
+          err.error?.title ||
+          'Не удалось зарегистрироваться. Попробуй другой Email.'
+        );
       }
     });
   }
