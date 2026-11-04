@@ -1,13 +1,24 @@
 
 import {
   Component,
-  OnInit,
   computed,
   inject,
   signal
 } from '@angular/core';
 
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import {
+  HttpErrorResponse,
+  httpResource
+} from '@angular/common/http';
+
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
+
+import {
+  ActivatedRoute,
+  Router,
+  RouterLink
+} from '@angular/router';
 
 import { Course } from '../../models/course.model';
 import { CourseService } from '../../services/course.service';
@@ -15,29 +26,91 @@ import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-course-details',
+  standalone: true,
   imports: [RouterLink],
   templateUrl: './course-details.html',
   styleUrl: './course-details.scss'
 })
-export class CourseDetailsComponent implements OnInit {
+export class CourseDetailsComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
   private readonly courseService = inject(CourseService);
   private readonly authService = inject(AuthService);
 
-  readonly course = signal<Course | null>(null);
-  readonly loading = signal(true);
+  readonly apiBaseUrl = 'http://localhost:5093';
+
+  // Получаем ID курса из маршрута.
+  // При переходе на другой ID ресурс автоматически обновится.
+  private readonly courseId = toSignal(
+    this.route.paramMap.pipe(
+      map(params => Number(params.get('id')))
+    ),
+    {
+      initialValue: Number(
+        this.route.snapshot.paramMap.get('id')
+      )
+    }
+  );
+
+  // Реактивная загрузка подробностей курса.
+  readonly courseResource = httpResource<Course>(() => {
+    const id = this.courseId();
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return undefined;
+    }
+
+    return `${this.apiBaseUrl}/api/courses/${id}`;
+  });
+
+  // Данные курса.
+  readonly course = computed<Course | null>(() => {
+    if (!this.courseResource.hasValue()) {
+      return null;
+    }
+
+    return this.courseResource.value();
+  });
+
+  // Состояние загрузки.
+  readonly loading = computed(
+    () => this.courseResource.isLoading()
+  );
+
+  // Обработка ошибок загрузки.
+  readonly error = computed(() => {
+    const id = this.courseId();
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return 'Некорректный номер курса.';
+    }
+
+    const requestError = this.courseResource.error();
+
+    if (!requestError) {
+      return null;
+    }
+
+    if (
+      requestError instanceof HttpErrorResponse &&
+      requestError.status === 404
+    ) {
+      return 'Курс не найден.';
+    }
+
+    return 'Не удалось загрузить информацию о курсе.';
+  });
+
+  // Состояния удаления и загрузки обложки.
   readonly deleting = signal(false);
   readonly uploadingCover = signal(false);
 
-  readonly error = signal<string | null>(null);
   readonly deleteError = signal<string | null>(null);
   readonly coverError = signal<string | null>(null);
   readonly coverMessage = signal<string | null>(null);
 
-  readonly apiBaseUrl = 'http://localhost:5093';
-
+  // Проверка авторства курса.
   readonly isOwner = computed(() => {
     const course = this.course();
     const user = this.authService.currentUser();
@@ -47,44 +120,7 @@ export class CourseDetailsComponent implements OnInit {
       course.authorId === user.id;
   });
 
-  ngOnInit(): void {
-    const id = Number(
-      this.route.snapshot.paramMap.get('id')
-    );
-
-    if (!Number.isInteger(id) || id <= 0) {
-      this.error.set('Некорректный номер курса.');
-      this.loading.set(false);
-      return;
-    }
-
-    this.loadCourse(id);
-  }
-
-  private loadCourse(id: number): void {
-    this.loading.set(true);
-    this.error.set(null);
-
-    this.courseService.getCourseById(id).subscribe({
-      next: course => {
-        this.course.set(course);
-        this.loading.set(false);
-      },
-
-      error: err => {
-        console.error('Ошибка загрузки курса:', err);
-
-        this.error.set(
-          err.status === 404
-            ? 'Курс не найден.'
-            : 'Не удалось загрузить информацию о курсе.'
-        );
-
-        this.loading.set(false);
-      }
-    });
-  }
-
+  // Формирование ссылки на изображение.
   getCoverUrl(fileName: string | null): string | null {
     if (!fileName) {
       return null;
@@ -93,6 +129,7 @@ export class CourseDetailsComponent implements OnInit {
     return `${this.apiBaseUrl}/uploads/covers/${encodeURIComponent(fileName)}`;
   }
 
+  // Форматирование цены.
   formatPrice(price: number): string {
     if (price === 0) {
       return 'Бесплатно';
@@ -101,7 +138,7 @@ export class CourseDetailsComponent implements OnInit {
     return `${new Intl.NumberFormat('ru-RU').format(price)} сум`;
   }
 
-  // Удаление курса владельцем
+  // Удаление курса владельцем.
   deleteCourse(): void {
     const course = this.course();
 
@@ -132,17 +169,23 @@ export class CourseDetailsComponent implements OnInit {
         this.deleting.set(false);
 
         if (err.status === 401) {
-          this.deleteError.set('Необходимо войти в аккаунт.');
+          this.deleteError.set(
+            'Необходимо войти в аккаунт.'
+          );
         } else if (err.status === 403) {
-          this.deleteError.set('У тебя нет прав на удаление этого курса.');
+          this.deleteError.set(
+            'У тебя нет прав на удаление этого курса.'
+          );
         } else {
-          this.deleteError.set('Не удалось удалить курс. Попробуй ещё раз.');
+          this.deleteError.set(
+            'Не удалось удалить курс. Попробуй ещё раз.'
+          );
         }
       }
     });
   }
 
-  // Загрузка обложки курса
+  // Загрузка обложки курса.
   onCoverSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
@@ -156,7 +199,10 @@ export class CourseDetailsComponent implements OnInit {
     this.coverMessage.set(null);
 
     if (!this.isOwner()) {
-      this.coverError.set('Только автор курса может менять обложку.');
+      this.coverError.set(
+        'Только автор курса может менять обложку.'
+      );
+
       input.value = '';
       return;
     }
@@ -168,13 +214,19 @@ export class CourseDetailsComponent implements OnInit {
     ];
 
     if (!allowedTypes.includes(file.type)) {
-      this.coverError.set('Разрешены только JPG, PNG и WebP.');
+      this.coverError.set(
+        'Разрешены только JPG, PNG и WebP.'
+      );
+
       input.value = '';
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      this.coverError.set('Размер изображения не должен превышать 5 МБ.');
+      this.coverError.set(
+        'Размер изображения не должен превышать 5 МБ.'
+      );
+
       input.value = '';
       return;
     }
@@ -184,10 +236,15 @@ export class CourseDetailsComponent implements OnInit {
     this.courseService.uploadCover(course.id, file).subscribe({
       next: () => {
         this.uploadingCover.set(false);
-        this.coverMessage.set('Обложка успешно обновлена.');
+
+        this.coverMessage.set(
+          'Обложка успешно обновлена.'
+        );
+
         input.value = '';
 
-        this.loadCourse(course.id);
+        // Повторно загружаем сведения о курсе.
+        this.courseResource.reload();
       },
 
       error: err => {
@@ -197,9 +254,13 @@ export class CourseDetailsComponent implements OnInit {
         input.value = '';
 
         if (err.status === 401) {
-          this.coverError.set('Необходимо войти в аккаунт.');
+          this.coverError.set(
+            'Необходимо войти в аккаунт.'
+          );
         } else if (err.status === 403) {
-          this.coverError.set('Только автор курса может менять обложку.');
+          this.coverError.set(
+            'Только автор курса может менять обложку.'
+          );
         } else {
           this.coverError.set(
             err.error?.detail ||
