@@ -34,11 +34,42 @@ export class CourseService {
 
   private readonly apiUrl = 'http://localhost:5093/api/courses';
 
+  /**
+   * Формирует реактивный GET-запрос для Angular httpResource.
+   */
+  getCoursesRequest(
+    page: number = 1,
+    pageSize: number = 3,
+    options: CourseQueryOptions = {}
+  ) {
+    return {
+      url: this.apiUrl,
+      params: this.createCourseParams(page, pageSize, options)
+    };
+  }
+
+  /**
+   * Обычный GET-запрос через HttpClient.
+   * Сохраняем его для других страниц и компонентов.
+   */
   getCourses(
     page: number = 1,
     pageSize: number = 3,
     options: CourseQueryOptions = {}
   ): Observable<CourseListResponse> {
+    return this.http.get<CourseListResponse>(
+      this.apiUrl,
+      {
+        params: this.createCourseParams(page, pageSize, options)
+      }
+    );
+  }
+
+  private createCourseParams(
+    page: number,
+    pageSize: number,
+    options: CourseQueryOptions
+  ): HttpParams {
     let params = new HttpParams()
       .set('page', page)
       .set('pageSize', pageSize);
@@ -67,10 +98,7 @@ export class CourseService {
       params = params.set('search', options.search.trim());
     }
 
-    return this.http.get<CourseListResponse>(
-      this.apiUrl,
-      { params }
-    );
+    return params;
   }
 
   getCourseById(id: number): Observable<Course> {
