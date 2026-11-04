@@ -1,0 +1,100 @@
+@baseUrl = http://localhost:5093
+@token = PASTE_ACCESS_TOKEN_HERE
+@courseId = 1
+
+### 1. Получить каталог курсов
+GET {{baseUrl}}/api/courses?page=1&pageSize=3
+Accept: application/json
+
+### 2. Поиск курсов по названию или направлению
+GET {{baseUrl}}/api/courses?page=1&pageSize=3&search=Python
+Accept: application/json
+
+### 3. Фильтр по уровню и направлению, только бесплатные
+# directionId должен соответствовать существующему направлению в SQLite.
+GET {{baseUrl}}/api/courses?page=1&pageSize=3&directionId=1&level=Junior&freeOnly=true
+Accept: application/json
+
+### 4. Сортировка по цене по возрастанию
+GET {{baseUrl}}/api/courses?page=1&pageSize=10&sortBy=price&sortOrder=asc
+Accept: application/json
+
+### 5. Сортировка по количеству часов по убыванию
+GET {{baseUrl}}/api/courses?page=1&pageSize=10&sortBy=hours&sortOrder=desc
+Accept: application/json
+
+### 6. Получить курс по ID
+GET {{baseUrl}}/api/courses/{{courseId}}
+Accept: application/json
+
+### 7. Зарегистрировать пользователя
+# После успешной регистрации API возвращает accessToken.
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "student.demo@example.com",
+  "displayName": "Demo Student",
+  "password": "DemoPass123!"
+}
+
+### 8. Войти
+# Скопируйте accessToken из ответа и вставьте его в переменную @token вверху файла.
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "student.demo@example.com",
+  "password": "DemoPass123!"
+}
+
+### 9. Получить данные текущего пользователя (требуется JWT)
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### 10. Создать курс (требуется JWT)
+# directionId должен соответствовать существующему направлению.
+POST {{baseUrl}}/api/courses
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Практический курс программирования",
+  "lessons": 10,
+  "hours": 5,
+  "price": 100000,
+  "level": "Junior",
+  "directionId": 1
+}
+
+### 11. Изменить курс (требуется JWT владельца курса)
+PUT {{baseUrl}}/api/courses/{{courseId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Обновлённый курс программирования",
+  "lessons": 12,
+  "hours": 6,
+  "price": 120000,
+  "level": "Junior",
+  "directionId": 1
+}
+
+### 12. Удалить курс (требуется JWT владельца курса)
+DELETE {{baseUrl}}/api/courses/{{courseId}}
+Authorization: Bearer {{token}}
+
+### 13. Загрузить обложку курса (требуется JWT владельца курса)
+# Положите cover.jpg рядом с этим .http-файлом или измените путь после символа <.
+POST {{baseUrl}}/api/courses/{{courseId}}/cover
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=----OnlineCoursesBoundary
+
+------OnlineCoursesBoundary
+Content-Disposition: form-data; name="file"; filename="cover.jpg"
+Content-Type: image/jpeg
+
+< ./cover.jpg
+------OnlineCoursesBoundary--
