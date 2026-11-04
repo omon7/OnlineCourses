@@ -1,0 +1,32 @@
+﻿# ASP.NET Core
+server/bin/
+server/obj/
+server/publish/
+server/onlinecourses.db
+server/onlinecourses.db-shm
+server/onlinecourses.db-wal
+
+# User uploaded files
+server/wwwroot/uploads/*
+
+# Angular and Node.js
+web/node_modules/
+web/.angular/
+web/dist/
+web/coverage/
+
+# Environment and secrets
+**/.env
+**/.env.*
+!**/.env.example
+**/secrets.json
+**/appsettings.*.local.json
+
+# IDE and operating system
+.vs/
+.idea/
+*.user
+*.suo
+.DS_Store
+Thumbs.db
+desktop.ini
