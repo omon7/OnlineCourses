@@ -1,0 +1,115 @@
+
+<div class="auth-page">
+
+  <header class="auth-header">
+    <a class="auth-logo" routerLink="/">
+      <span class="logo-icon">OC</span>
+      <span>Online<span class="logo-accent">Courses</span></span>
+    </a>
+
+    <a routerLink="/" class="back-link">
+      ← Вернуться к курсам
+    </a>
+  </header>
+
+  <main class="auth-main">
+
+    <section class="auth-card">
+
+      <div class="auth-icon">🔐</div>
+
+      <span class="auth-label">С ВОЗВРАЩЕНИЕМ!</span>
+
+      <h1>Вход в аккаунт</h1>
+
+      <p class="auth-description">
+        Войди в свой аккаунт, чтобы продолжить обучение.
+      </p>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+        <div class="form-field">
+          <label for="email">Электронная почта</label>
+
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="example@mail.com"
+            autocomplete="email"
+          />
+
+          @if (
+            form.controls.email.touched &&
+            form.controls.email.hasError('required')
+          ) {
+            <small class="field-error">
+              Введи электронную почту.
+            </small>
+          }
+
+          @else if (
+            form.controls.email.touched &&
+            form.controls.email.hasError('email')
+          ) {
+            <small class="field-error">
+              Введи корректный адрес электронной почты.
+            </small>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="password">Пароль</label>
+
+          <input
+            id="password"
+            type="password"
+            formControlName="password"
+            placeholder="Введи свой пароль"
+            autocomplete="current-password"
+          />
+
+          @if (
+            form.controls.password.touched &&
+            form.controls.password.hasError('required')
+          ) {
+            <small class="field-error">
+              Введи пароль.
+            </small>
+          }
+        </div>
+
+        @if (error()) {
+          <div class="auth-error">
+            {{ error() }}
+          </div>
+        }
+
+        <button
+          type="submit"
+          class="auth-button"
+          [disabled]="loading()"
+        >
+          @if (loading()) {
+            Выполняется вход...
+          } @else {
+            Войти в аккаунт →
+          }
+        </button>
+
+      </form>
+
+      <div class="auth-bottom">
+        Ещё нет аккаунта?
+        <a routerLink="/register">Зарегистрироваться</a>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer class="auth-footer">
+    © 2026 OnlineCourses — Платформа онлайн-обучения
+  </footer>
+
+</div>

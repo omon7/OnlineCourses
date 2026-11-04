@@ -1,0 +1,227 @@
+
+<div class="details-page">
+
+  <header class="details-header">
+    <a class="details-logo" routerLink="/">
+      <span class="logo-icon">OC</span>
+      <span>Online<span class="logo-accent">Courses</span></span>
+    </a>
+
+    <a class="back-link" routerLink="/">
+      ← Вернуться к каталогу
+    </a>
+  </header>
+
+  <main class="details-container">
+
+    @if (loading()) {
+      <div class="details-state">
+        <div class="loader"></div>
+        <p>Загружаем информацию о курсе...</p>
+      </div>
+    }
+
+    @else if (error()) {
+      <div class="details-state error-message">
+        <h2>Не удалось открыть курс</h2>
+        <p>{{ error() }}</p>
+
+        <a class="back-button" routerLink="/">
+          Вернуться к каталогу
+        </a>
+      </div>
+    }
+
+    @else if (course(); as item) {
+
+      <div class="details-breadcrumb">
+        <a routerLink="/">Каталог курсов</a>
+        <span>/</span>
+        <span>{{ item.name }}</span>
+      </div>
+
+      <section class="details-card">
+
+        <div class="details-cover">
+
+          @if (getCoverUrl(item.coverFileName); as coverUrl) {
+            <img
+              [src]="coverUrl"
+              [alt]="item.name"
+            />
+          }
+
+          @else {
+            <div class="details-placeholder">
+              <span>📚</span>
+              <strong>ONLINECOURSES</strong>
+            </div>
+          }
+
+        </div>
+
+        <div class="details-content">
+
+          <span
+            class="level"
+            [class.junior]="item.level === 'Junior'"
+            [class.middle]="item.level === 'Middle'"
+            [class.senior]="item.level === 'Senior'"
+          >
+            {{ item.level }}
+          </span>
+
+          <h1>{{ item.name }}</h1>
+
+          <p class="details-direction">
+            Направление: {{ item.directionName }}
+          </p>
+
+          <p class="details-description">
+            Изучай новые технологии, развивай практические
+            навыки и двигайся к своей цели вместе с OnlineCourses.
+          </p>
+
+          <div class="details-info">
+
+            <div class="info-item">
+              <span class="info-icon">📚</span>
+              <div>
+                <strong>{{ item.lessons }}</strong>
+                <span>Уроков</span>
+              </div>
+            </div>
+
+            <div class="info-item">
+              <span class="info-icon">⏱️</span>
+              <div>
+                <strong>{{ item.hours }}</strong>
+                <span>Часов обучения</span>
+              </div>
+            </div>
+
+            <div class="info-item">
+              <span class="info-icon">🎓</span>
+              <div>
+                <strong>{{ item.level }}</strong>
+                <span>Уровень курса</span>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="details-footer">
+
+            <div>
+              <span class="price-label">Стоимость курса</span>
+
+              <strong class="details-price">
+                {{ formatPrice(item.price) }}
+              </strong>
+            </div>
+
+            <a class="enroll-button" routerLink="/">
+              Вернуться к курсам
+            </a>
+
+          </div>
+
+          @if (isOwner()) {
+
+            <div class="owner-actions">
+
+              <p class="owner-label">
+                Управление вашим курсом
+              </p>
+
+              <div class="owner-buttons">
+
+                <a
+                  class="edit-button"
+                  [routerLink]="['/courses', item.id, 'edit']"
+                >
+                  ✏️ Редактировать
+                </a>
+
+                <button
+                  type="button"
+                  class="delete-button"
+                  [disabled]="deleting()"
+                  (click)="deleteCourse()"
+                >
+                  @if (deleting()) {
+                    Удаляем...
+                  } @else {
+                    🗑️ Удалить курс
+                  }
+                </button>
+
+              </div>
+
+              @if (deleteError()) {
+                <div class="delete-error">
+                  {{ deleteError() }}
+                </div>
+              }
+
+              <div class="cover-upload">
+
+                <h3>Обложка курса</h3>
+
+                <p class="cover-upload-description">
+                  Выбери изображение в формате JPG, PNG или WebP.
+                  Максимальный размер — 5 МБ.
+                </p>
+
+                <label
+                  for="coverFile"
+                  class="cover-upload-button"
+                  [class.upload-disabled]="uploadingCover()"
+                >
+                  @if (uploadingCover()) {
+                    Загружаем изображение...
+                  } @else {
+                    📷 Выбрать обложку
+                  }
+                </label>
+
+                <input
+                  id="coverFile"
+                  class="cover-file-input"
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                  [disabled]="uploadingCover()"
+                  (change)="onCoverSelected($event)"
+                />
+
+                @if (coverMessage()) {
+                  <div class="cover-success">
+                    {{ coverMessage() }}
+                  </div>
+                }
+
+                @if (coverError()) {
+                  <div class="delete-error">
+                    {{ coverError() }}
+                  </div>
+                }
+
+              </div>
+
+            </div>
+
+          }
+
+        </div>
+
+      </section>
+
+    }
+
+  </main>
+
+  <footer class="details-footer-bottom">
+    © 2026 OnlineCourses — Платформа онлайн-обучения
+  </footer>
+
+</div>

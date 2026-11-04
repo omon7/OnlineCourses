@@ -1,0 +1,22 @@
+
+<section class="course-grid">
+
+  @for (course of courses(); track course.id) {
+
+    <app-course-card
+      [course]="course"
+      [coverUrl]="getCoverUrl(course.coverFileName)"
+      (detailsClicked)="onDetailsClicked($event)"
+    />
+
+  }
+
+  @empty {
+    <div class="empty-state">
+      <span>📚</span>
+      <h3>Курсы не найдены</h3>
+      <p>Попробуй изменить параметры поиска.</p>
+    </div>
+  }
+
+</section>

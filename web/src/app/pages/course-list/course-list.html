@@ -1,0 +1,338 @@
+
+<div class="page">
+
+  <header class="header">
+    <a class="logo" routerLink="/">
+      <span class="logo-icon">OC</span>
+      <span>Online<span class="logo-accent">Courses</span></span>
+    </a>
+
+    <nav>
+      <a routerLink="/">Главная</a>
+      <a routerLink="/" fragment="courses">Курсы</a>
+      <a routerLink="/" fragment="about">О платформе</a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="login" routerLink="/login">Войти</a>
+      <a class="header-button" routerLink="/" fragment="courses">
+        Начать обучение
+      </a>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="hero">
+      <div class="hero-content">
+        <span class="eyebrow">
+          ОНЛАЙН-ОБУЧЕНИЕ НОВОГО ПОКОЛЕНИЯ
+        </span>
+
+        <h1>
+          Учись сегодня.
+          <span>Создавай будущее.</span>
+        </h1>
+
+        <p>
+          Изучай программирование, искусственный интеллект
+          и современные технологии вместе с OnlineCourses.
+        </p>
+
+        <div class="hero-actions">
+          <a class="primary-button" routerLink="/" fragment="courses">
+            Смотреть курсы →
+          </a>
+
+          <a class="secondary-button" routerLink="/" fragment="about">
+            Узнать больше
+          </a>
+        </div>
+
+        <div class="hero-stats">
+          <div>
+            <strong>{{ totalCourses() }}+</strong>
+            <span>Курсов в каталоге</span>
+          </div>
+
+          <div>
+            <strong>{{ directions().length }}+</strong>
+            <span>Направлений</span>
+          </div>
+
+          <div>
+            <strong>100%</strong>
+            <span>Онлайн</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-art">
+        <div class="art-circle"></div>
+
+        <div class="art-card">
+          <span class="art-icon">⌨️</span>
+          <h3>Твой путь в IT</h3>
+          <p>Начни создавать собственные проекты</p>
+
+          <div class="art-progress">
+            <span></span>
+          </div>
+
+          <small>Развивай навыки каждый день</small>
+        </div>
+
+        <div class="floating-badge">
+          🚀 Учись и развивайся
+        </div>
+
+        <div class="floating-code">&lt;/&gt;</div>
+      </div>
+    </section>
+
+    <section class="courses" id="courses">
+
+      <div class="section-heading">
+        <div>
+          <span class="section-label">
+            ТВОЁ ОБУЧЕНИЕ НАЧИНАЕТСЯ ЗДЕСЬ
+          </span>
+
+          <h2>Каталог курсов</h2>
+
+          <p>
+            Найди подходящий курс и начни изучать новые технологии.
+          </p>
+        </div>
+      </div>
+
+      <div class="filters">
+
+        <div class="search-box">
+          <span>🔎</span>
+
+          <input
+            type="text"
+            placeholder="Поиск по названию курса..."
+            [value]="searchTerm()"
+            (input)="onSearchChange($any($event.target).value)"
+          />
+        </div>
+
+        <select
+          [value]="selectedLevel()"
+          (change)="onLevelChange($any($event.target).value)"
+        >
+          <option value="All">Все уровни</option>
+          <option value="Junior">Junior</option>
+          <option value="Middle">Middle</option>
+          <option value="Senior">Senior</option>
+        </select>
+
+        <select
+          [value]="selectedDirection()"
+          (change)="onDirectionChange($any($event.target).value)"
+        >
+          <option value="All">Все направления</option>
+
+          @for (direction of directions(); track direction) {
+            <option [value]="direction">
+              {{ direction }}
+            </option>
+          }
+        </select>
+
+        <select
+          [value]="selectedFreeOnly()"
+          (change)="onFreeOnlyChange($any($event.target).value)"
+        >
+          <option value="All">Все курсы</option>
+          <option value="Free">Только бесплатные</option>
+        </select>
+
+        <select
+          [value]="sortOrder()"
+          (change)="onSortChange($any($event.target).value)"
+        >
+          <option value="default">Без сортировки</option>
+          <option value="priceAsc">Сначала дешевле</option>
+          <option value="priceDesc">Сначала дороже</option>
+          <option value="hoursAsc">Сначала меньше часов</option>
+          <option value="hoursDesc">Сначала больше часов</option>
+        </select>
+
+      </div>
+
+      <div class="results-info">
+        Найдено курсов:
+        <strong>{{ totalCourses() }}</strong>
+      </div>
+
+      @if (loading()) {
+
+        <div class="loading">
+          <div class="loader"></div>
+          <p>Загружаем курсы...</p>
+        </div>
+
+      }
+
+      @else if (error()) {
+
+        <div class="error-message">
+          <h3>Не удалось загрузить курсы</h3>
+          <p>{{ error() }}</p>
+          <p>Проверь работу Backend.</p>
+        </div>
+
+      }
+
+      @else if (filteredCourses().length === 0) {
+
+        <div class="empty-state">
+          <h3>Курсы не найдены</h3>
+
+          <p>
+            Попробуй изменить поисковый запрос или фильтры.
+          </p>
+
+          <button
+            class="reset-button"
+            (click)="resetFilters()"
+          >
+            Сбросить фильтры
+          </button>
+        </div>
+
+      }
+
+      @else {
+
+        <div class="course-grid">
+
+          @for (course of pagedCourses(); track course.id) {
+
+            <article class="course-card">
+
+              <div class="course-cover">
+
+                @if (getCoverUrl(course.coverFileName); as coverUrl) {
+                  <img
+                    [src]="coverUrl"
+                    [alt]="course.name"
+                  />
+                }
+
+                @else {
+                  <div class="cover-placeholder">
+                    <span>📚</span>
+                    <small>ONLINECOURSES</small>
+                  </div>
+                }
+
+              </div>
+
+              <div class="course-body">
+
+                <span
+                  class="level"
+                  [class.junior]="course.level === 'Junior'"
+                  [class.middle]="course.level === 'Middle'"
+                  [class.senior]="course.level === 'Senior'"
+                >
+                  {{ course.level }}
+                </span>
+
+                <h3>{{ course.name }}</h3>
+
+                <p>{{ course.directionName }}</p>
+
+                <div class="course-info">
+                  <span>📚 {{ course.lessons }} уроков</span>
+                  <span>⏱ {{ course.hours }} часов</span>
+                </div>
+
+                <div class="course-footer">
+
+                  @if (course.price === 0) {
+                    <strong>Бесплатно</strong>
+                  }
+
+                  @else {
+                    <strong>
+                      {{ formatPrice(course.price) }} сум
+                    </strong>
+                  }
+
+                  <a
+                    [routerLink]="['/courses', course.id]"
+                  >
+                    Подробнее →
+                  </a>
+
+                </div>
+
+              </div>
+
+            </article>
+
+          }
+
+        </div>
+
+        @if (totalPages() > 1) {
+
+          <div class="pagination">
+
+            <button
+              class="pagination-button"
+              [disabled]="safeCurrentPage() === 1"
+              (click)="previousPage()"
+            >
+              ← Назад
+            </button>
+
+            <span class="page-indicator">
+              Страница
+              <strong>{{ safeCurrentPage() }}</strong>
+              из
+              <strong>{{ totalPages() }}</strong>
+            </span>
+
+            <button
+              class="pagination-button"
+              [disabled]="safeCurrentPage() === totalPages()"
+              (click)="nextPage()"
+            >
+              Далее →
+            </button>
+
+          </div>
+
+        }
+
+      }
+
+    </section>
+
+    <section class="about" id="about">
+      <span class="section-label">
+        ПОЧЕМУ ONLINECOURSES?
+      </span>
+
+      <h2>Знания, которые превращаются в навыки</h2>
+
+      <p>
+        Изучай востребованные технологии, развивайся
+        и создавай собственное будущее в IT.
+      </p>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <span>© 2026 OnlineCourses</span>
+    <span>Платформа онлайн-обучения</span>
+  </footer>
+
+</div>

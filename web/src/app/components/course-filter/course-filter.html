@@ -1,0 +1,61 @@
+
+<div class="filters">
+
+  <div class="search-box">
+    <span>🔎</span>
+
+    <input
+      type="search"
+      placeholder="Поиск по названию курса..."
+      [value]="searchTerm()"
+      (input)="searchChange.emit($any($event.target).value)"
+    />
+  </div>
+
+  <select
+    aria-label="Уровень курса"
+    [value]="selectedLevel()"
+    (change)="levelChange.emit($any($event.target).value)"
+  >
+    <option value="All">Все уровни</option>
+    <option value="Junior">Junior</option>
+    <option value="Middle">Middle</option>
+    <option value="Senior">Senior</option>
+  </select>
+
+  <select
+    aria-label="Направление курса"
+    [value]="selectedDirection()"
+    (change)="directionChange.emit($any($event.target).value)"
+  >
+    <option value="All">Все направления</option>
+
+    @for (direction of directions(); track direction) {
+      <option [value]="direction">
+        {{ direction }}
+      </option>
+    }
+  </select>
+
+  <select
+    aria-label="Фильтр бесплатных курсов"
+    [value]="selectedFreeOnly()"
+    (change)="freeOnlyChange.emit($any($event.target).value)"
+  >
+    <option value="All">Все курсы</option>
+    <option value="Free">Только бесплатные</option>
+  </select>
+
+  <select
+    aria-label="Сортировка курсов"
+    [value]="sortOrder()"
+    (change)="sortChange.emit($any($event.target).value)"
+  >
+    <option value="default">Без сортировки</option>
+    <option value="priceAsc">Сначала дешевле</option>
+    <option value="priceDesc">Сначала дороже</option>
+    <option value="hoursAsc">Сначала меньше часов</option>
+    <option value="hoursDesc">Сначала больше часов</option>
+  </select>
+
+</div>

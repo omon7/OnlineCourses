@@ -1,0 +1,154 @@
+
+<div class="auth-page">
+
+  <header class="auth-header">
+    <a class="auth-logo" routerLink="/">
+      <span class="logo-icon">OC</span>
+      <span>Online<span class="logo-accent">Courses</span></span>
+    </a>
+
+    <a routerLink="/" class="back-link">
+      ← Вернуться к курсам
+    </a>
+  </header>
+
+  <main class="auth-main">
+
+    <section class="auth-card">
+
+      <div class="auth-icon">👤</div>
+
+      <span class="auth-label">ПРИСОЕДИНЯЙСЯ К НАМ!</span>
+
+      <h1>Создать аккаунт</h1>
+
+      <p class="auth-description">
+        Зарегистрируйся и начни изучать современные технологии.
+      </p>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+        <div class="form-field">
+          <label for="displayName">Имя пользователя</label>
+
+          <input
+            id="displayName"
+            type="text"
+            formControlName="displayName"
+            placeholder="Как тебя зовут?"
+            autocomplete="name"
+          />
+
+          @if (
+            form.controls.displayName.touched &&
+            form.controls.displayName.hasError('required')
+          ) {
+            <small class="field-error">
+              Введи имя пользователя.
+            </small>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="email">Электронная почта</label>
+
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="example@mail.com"
+            autocomplete="email"
+          />
+
+          @if (
+            form.controls.email.touched &&
+            form.controls.email.hasError('required')
+          ) {
+            <small class="field-error">
+              Введи электронную почту.
+            </small>
+          }
+
+          @else if (
+            form.controls.email.touched &&
+            form.controls.email.hasError('email')
+          ) {
+            <small class="field-error">
+              Введи корректный адрес электронной почты.
+            </small>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="password">Пароль</label>
+
+          <input
+            id="password"
+            type="password"
+            formControlName="password"
+            placeholder="Минимум 8 символов"
+            autocomplete="new-password"
+          />
+
+          @if (
+            form.controls.password.touched &&
+            form.controls.password.hasError('required')
+          ) {
+            <small class="field-error">
+              Введи пароль.
+            </small>
+          }
+
+          @else if (
+            form.controls.password.touched &&
+            form.controls.password.hasError('minlength')
+          ) {
+            <small class="field-error">
+              Пароль должен содержать минимум 8 символов.
+            </small>
+          }
+
+          @else if (
+            form.controls.password.touched &&
+            form.controls.password.hasError('maxlength')
+          ) {
+            <small class="field-error">
+              Пароль не должен превышать 128 символов.
+            </small>
+          }
+        </div>
+
+        @if (error()) {
+          <div class="auth-error">
+            {{ error() }}
+          </div>
+        }
+
+        <button
+          type="submit"
+          class="auth-button"
+          [disabled]="loading()"
+        >
+          @if (loading()) {
+            Создаём аккаунт...
+          } @else {
+            Зарегистрироваться →
+          }
+        </button>
+
+      </form>
+
+      <div class="auth-bottom">
+        Уже есть аккаунт?
+        <a routerLink="/login">Войти</a>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer class="auth-footer">
+    © 2026 OnlineCourses — Платформа онлайн-обучения
+  </footer>
+
+</div>

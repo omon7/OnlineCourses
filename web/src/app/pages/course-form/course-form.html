@@ -1,0 +1,225 @@
+
+<div class="course-form-page">
+
+  <header class="form-header">
+    <a class="form-logo" routerLink="/">
+      <span class="logo-icon">OC</span>
+      <span>Online<span class="logo-accent">Courses</span></span>
+    </a>
+
+    <a routerLink="/" class="back-link">
+      ← Вернуться к каталогу
+    </a>
+  </header>
+
+  <main class="form-container">
+
+    <section class="form-card">
+
+      <span class="form-label">
+        УПРАВЛЕНИЕ КУРСАМИ
+      </span>
+
+      <h1>
+        {{ isEditMode() ? 'Редактировать курс' : 'Создать курс' }}
+      </h1>
+
+      <p class="form-description">
+        Заполни информацию о курсе и сохрани изменения.
+      </p>
+
+      @if (loading()) {
+        <div class="form-state">
+          Загружаем данные курса...
+        </div>
+      }
+
+      @else {
+
+        <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+          <div class="form-field">
+            <label for="name">Название курса</label>
+
+            <input
+              id="name"
+              type="text"
+              formControlName="name"
+              placeholder="Например, Python с нуля"
+            />
+
+            @if (
+              form.controls.name.touched &&
+              form.controls.name.hasError('required')
+            ) {
+              <small class="field-error">
+                Введи название курса.
+              </small>
+            }
+
+            @else if (
+              form.controls.name.touched &&
+              form.controls.name.hasError('maxlength')
+            ) {
+              <small class="field-error">
+                Название не должно превышать 150 символов.
+              </small>
+            }
+          </div>
+
+          <div class="form-row">
+
+            <div class="form-field">
+              <label for="lessons">Количество уроков</label>
+
+              <input
+                id="lessons"
+                type="number"
+                min="1"
+                formControlName="lessons"
+              />
+
+              @if (
+                form.controls.lessons.touched &&
+                form.controls.lessons.invalid
+              ) {
+                <small class="field-error">
+                  Минимум 1 урок.
+                </small>
+              }
+            </div>
+
+            <div class="form-field">
+              <label for="hours">Количество часов</label>
+
+              <input
+                id="hours"
+                type="number"
+                min="0.01"
+                step="0.01"
+                formControlName="hours"
+              />
+
+              @if (
+                form.controls.hours.touched &&
+                form.controls.hours.invalid
+              ) {
+                <small class="field-error">
+                  Количество часов должно быть больше нуля.
+                </small>
+              }
+            </div>
+
+          </div>
+
+          <div class="form-field">
+            <label for="price">Цена курса (сум)</label>
+
+            <input
+              id="price"
+              type="number"
+              min="0"
+              step="1000"
+              formControlName="price"
+            />
+
+            @if (
+              form.controls.price.touched &&
+              form.controls.price.invalid
+            ) {
+              <small class="field-error">
+                Цена не может быть отрицательной.
+              </small>
+            }
+          </div>
+
+          <div class="form-row">
+
+            <div class="form-field">
+              <label for="level">Уровень курса</label>
+
+              <select id="level" formControlName="level">
+                @for (level of levels; track level) {
+                  <option [value]="level">{{ level }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="directionId">Направление</label>
+
+              <select
+                id="directionId"
+                formControlName="directionId"
+              >
+                <option [value]="0" disabled>
+                  Выбери направление
+                </option>
+
+                @for (direction of directions(); track direction.id) {
+                  <option [value]="direction.id">
+                    {{ direction.name }}
+                  </option>
+                }
+              </select>
+
+              @if (
+                form.controls.directionId.touched &&
+                form.controls.directionId.invalid
+              ) {
+                <small class="field-error">
+                  Выбери направление курса.
+                </small>
+              }
+            </div>
+
+          </div>
+
+          @if (error()) {
+            <div class="form-error">
+              {{ error() }}
+            </div>
+          }
+
+          <div class="form-actions">
+
+            <button
+              type="button"
+              class="cancel-button"
+              (click)="cancel()"
+            >
+              Отмена
+            </button>
+
+            <button
+              type="submit"
+              class="submit-button"
+              [disabled]="submitting()"
+            >
+              @if (submitting()) {
+                Сохраняем...
+              }
+
+              @else if (isEditMode()) {
+                Сохранить изменения
+              }
+
+              @else {
+                Создать курс →
+              }
+            </button>
+
+          </div>
+
+        </form>
+      }
+
+    </section>
+
+  </main>
+
+  <footer class="form-footer">
+    © 2026 OnlineCourses — Платформа онлайн-обучения
+  </footer>
+
+</div>

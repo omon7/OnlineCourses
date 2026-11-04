@@ -1,0 +1,59 @@
+
+<article class="course-card">
+
+  <div class="course-cover">
+
+    @if (coverUrl(); as imageUrl) {
+      <img
+        [src]="imageUrl"
+        [alt]="course().name"
+      />
+    }
+
+    @else {
+      <div class="cover-placeholder">
+        <span>📚</span>
+        <strong>ONLINECOURSES</strong>
+      </div>
+    }
+
+  </div>
+
+  <div class="course-body">
+
+    <span
+      class="level"
+      [class.junior]="course().level === 'Junior'"
+      [class.middle]="course().level === 'Middle'"
+      [class.senior]="course().level === 'Senior'"
+    >
+      {{ course().level }}
+    </span>
+
+    <h3>{{ course().name }}</h3>
+
+    <p class="course-direction">
+      {{ course().directionName }}
+    </p>
+
+    <div class="course-info">
+      <span>📚 {{ course().lessons }} уроков</span>
+      <span>⏱️ {{ course().hours }} часов</span>
+    </div>
+
+    <div class="course-footer">
+
+      <strong>{{ formatPrice(course().price) }}</strong>
+
+      <a
+        [routerLink]="['/courses', course().id]"
+        (click)="onDetailsClick()"
+      >
+        Подробнее →
+      </a>
+
+    </div>
+
+  </div>
+
+</article>
